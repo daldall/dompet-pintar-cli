@@ -249,7 +249,7 @@ def jalankan_program():
 
     while True:
         bersihkan_layar()
-        tampilkan_header("DompetPintar CLI")
+        tampilkan_header("DOMPETPINTAR CLI - CATATAN KEUANGAN & SIMULASI")
 
         masuk, pokok, ingin, tabung = hitung_rekap(daftar_transaksi)
         sisa_kas = masuk - (pokok + ingin + tabung)
