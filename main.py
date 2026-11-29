@@ -1,5 +1,7 @@
 import datetime
 import time
+
+# Mengimpor konstanta dan fungsi dari 4 modul lainnya
 from data_konstanta import (
     PROFIL_ANGGARAN, KATEGORI_KELUAR, bersihkan_layar, format_rupiah, tampilkan_header
 )
@@ -11,6 +13,7 @@ from modul_manajemen import (
 )
 
 
+# Fungsi untuk memvalidasi input pilihan menu (hanya menerima angka bulat sesuai rentang)
 def input_menu(pesan, min_angka, max_angka):
     while True:
         teks = input(pesan).strip()
@@ -23,6 +26,7 @@ def input_menu(pesan, min_angka, max_angka):
             print(f"[INPUT SALAH] Masukkan angka ({min_angka}-{max_angka}), bukan huruf/simbol! ({err})")
 
 
+# Fungsi untuk memvalidasi input bilangan bulat (dipakai untuk tenor bulan & nomor indeks hapus)
 def input_bulat(pesan, minimal=1, maksimal=360):
     while True:
         teks = input(pesan).strip()
@@ -35,9 +39,11 @@ def input_bulat(pesan, minimal=1, maksimal=360):
             print(f"[INPUT SALAH] Masukkan bilangan bulat yang benar! ({err})")
 
 
+# Fungsi untuk memvalidasi input nominal uang dan persen (menolak huruf, negatif, dan angka ekstrem)
 def input_nominal(pesan, default=None, boleh_nol=False, maksimal=1000000000000):
     while True:
         teks = input(pesan).strip()
+        # Jika user langsung tekan Enter dan ada nilai default, pakai nilai default
         if teks == "" and default is not None:
             return float(default)
         try:
@@ -55,6 +61,7 @@ def input_nominal(pesan, default=None, boleh_nol=False, maksimal=1000000000000):
             print(f"[INPUT SALAH] Masukkan angka yang valid! ({err})")
 
 
+# Fungsi untuk meminta konfirmasi huruf tertentu (misalnya y/t atau y/u/b)
 def tanya_ulang(pesan, pilihan_valid=("y", "t")):
     while True:
         jawab = input(pesan).strip().lower()
@@ -63,6 +70,7 @@ def tanya_ulang(pesan, pilihan_valid=("y", "t")):
         print(f"[INPUT SALAH] Ketik salah satu huruf berikut: {' / '.join(pilihan_valid)}")
 
 
+# Fungsi Menu 1: mencatat pemasukan atau pengeluaran baru lalu menyimpannya ke file CSV
 def menu_transaksi(daftar_transaksi):
     while True:
         bersihkan_layar()
@@ -73,6 +81,7 @@ def menu_transaksi(daftar_transaksi):
         if pilih == 0:
             return
 
+        # Menentukan jenis dan kategori transaksi
         if pilih == 1:
             jenis = "Pemasukan"
             kategori = "Pemasukan"
@@ -89,6 +98,7 @@ def menu_transaksi(daftar_transaksi):
             ket = "Transaksi"
         nom = input_nominal("Nominal uang (dalam Rupiah, contoh: 50000)      : ", boleh_nol=False)
 
+        # Menampilkan ringkasan data untuk dicek ulang sebelum disimpan
         print("\n--- CEK ULANG DATA TRANSAKSI ---")
         print(f"Jenis      : {jenis}")
         print(f"Kategori   : {kategori}")
@@ -103,6 +113,7 @@ def menu_transaksi(daftar_transaksi):
             time.sleep(1)
             return
 
+        # Mengambil waktu saat ini, menambahkan ke list, lalu simpan ke CSV
         tgl = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
         daftar_transaksi.append([tgl, jenis, kategori, ket, nom])
         simpan_csv(daftar_transaksi)
@@ -112,6 +123,7 @@ def menu_transaksi(daftar_transaksi):
             break
 
 
+# Fungsi Menu 3: menjalankan 3 kalkulator simulasi (wishlist, cicilan aman 30%, dan dana darurat)
 def menu_simulasi(daftar_transaksi):
     while True:
         bersihkan_layar()
@@ -127,6 +139,7 @@ def menu_simulasi(daftar_transaksi):
 
         while True:
             bersihkan_layar()
+            # Sub-menu 1: Simulasi menabung untuk membeli barang impian
             if sub == 1:
                 tampilkan_header("SIMULASI TARGET TABUNGAN (WISHLIST)")
                 print("(Program akan menghitung berapa bulan target barang tercapai)\n")
@@ -146,6 +159,7 @@ def menu_simulasi(daftar_transaksi):
                     break
                 simulasi_wishlist(nama, harga, nabung, awal, bunga)
 
+            # Sub-menu 2: Menghitung cicilan bulanan dan mengecek batas aman 30% dari pemasukan
             elif sub == 2:
                 tampilkan_header("HITUNG CICILAN & CEK BATAS AMAN")
                 print("(Cicilan per bulan akan dihitung otomatis oleh program)\n")
@@ -162,6 +176,7 @@ def menu_simulasi(daftar_transaksi):
                 masuk, _, _, _ = hitung_rekap(daftar_transaksi)
                 hitung_cicilan(pokok, tenor, masuk, bunga)
 
+            # Sub-menu 3: Simulasi ketahanan keuangan saat pemasukan berkurang
             elif sub == 3:
                 tampilkan_header("SIMULASI KONDISI DARURAT")
                 print("(Menguji ketahanan keuangan jika pemasukan berkurang)\n")
@@ -180,6 +195,7 @@ def menu_simulasi(daftar_transaksi):
                 break
 
 
+# Fungsi Menu 4: menampilkan tabel transaksi, mencari data, menghapus data, ganti rasio, & muat data demo
 def menu_kelola_data(daftar_transaksi, indeks_profil):
     while True:
         bersihkan_layar()
@@ -191,6 +207,7 @@ def menu_kelola_data(daftar_transaksi, indeks_profil):
         if aksi == 0:
             return daftar_transaksi, indeks_profil
 
+        # Opsi 1: Cari transaksi berdasarkan kata kunci
         elif aksi == 1:
             if len(daftar_transaksi) == 0:
                 print("[INFO] Data transaksi masih kosong.")
@@ -202,6 +219,7 @@ def menu_kelola_data(daftar_transaksi, indeks_profil):
                     if tanya_ulang("Cari kata kunci lain? (y/t): ", ("y", "t")) == "t":
                         break
 
+        # Opsi 2: Hapus transaksi berdasarkan nomor indeks tabel
         elif aksi == 2:
             if len(daftar_transaksi) == 0:
                 print("[INFO] Data transaksi masih kosong, tidak ada yang bisa dihapus.")
@@ -223,6 +241,7 @@ def menu_kelola_data(daftar_transaksi, indeks_profil):
                     if len(daftar_transaksi) == 0 or tanya_ulang("Hapus data lainnya? (y/t): ", ("y", "t")) == "t":
                         break
 
+        # Opsi 3: Mengganti profil pembagian anggaran (50/30/20, 60/20/20, atau 40/20/40)
         elif aksi == 3:
             print("\nPilih Rasio Anggaran:")
             nomor = 1
@@ -236,6 +255,7 @@ def menu_kelola_data(daftar_transaksi, indeks_profil):
                 print(f"[SUKSES] Rasio diganti ke {PROFIL_ANGGARAN[indeks_profil][0]}!")
                 time.sleep(1)
 
+        # Opsi 4: Mengisi 16 data contoh otomatis untuk keperluan demo presentasi
         elif aksi == 4:
             if tanya_ulang("Isi dengan 16 data contoh untuk demo? (y/t): ", ("y", "t")) == "y":
                 daftar_transaksi = isi_data_demo()
@@ -243,10 +263,13 @@ def menu_kelola_data(daftar_transaksi, indeks_profil):
                 time.sleep(1)
 
 
+# Fungsi utama untuk menjalankan menu beranda dan mengatur perpindahan antar menu
 def jalankan_program():
+    # Membaca riwayat transaksi dari file CSV saat aplikasi pertama kali dijalankan
     daftar_transaksi = muat_csv()
     indeks_profil = 0
 
+    # Perulangan utama agar aplikasi terus berjalan sampai pengguna memilih keluar (0)
     while True:
         bersihkan_layar()
         tampilkan_header("DOMPETPINTAR CLI - CATATAN KEUANGAN & SIMULASI")
@@ -284,5 +307,6 @@ def jalankan_program():
                 break
 
 
+# Titik awal eksekusi program saat file main.py dijalankan langsung
 if __name__ == "__main__":
     jalankan_program()
