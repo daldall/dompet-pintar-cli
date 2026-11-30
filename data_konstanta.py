@@ -1,10 +1,10 @@
 import os
 
-# Tuple bertingkat untuk menyimpan pilihan rasio anggaran (Nama Profil, Pokok, Keinginan, Tabungan)
+# Tuple bertingkat untuk menyimpan pilihan profil anggaran (Nama Profil, Pokok, Keinginan, Tabungan)
 PROFIL_ANGGARAN = (
-    ("50/30/20 (Standar)", 0.50, 0.30, 0.20),
-    ("60/20/20 (Anak Kost)", 0.60, 0.20, 0.20),
-    ("40/20/40 (Fokus Nabung)", 0.40, 0.20, 0.40)
+    ("Seimbang (Standar)", 0.50, 0.30, 0.20),
+    ("Hemat (Anak Kost)", 0.60, 0.20, 0.20),
+    ("Fokus Nabung", 0.40, 0.20, 0.40)
 )
 
 # Tuple daftar kategori pengeluaran yang tersedia

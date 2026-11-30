@@ -241,7 +241,7 @@ def menu_kelola_data(daftar_transaksi, indeks_profil):
                     if len(daftar_transaksi) == 0 or tanya_ulang("Hapus data lainnya? (y/t): ", ("y", "t")) == "t":
                         break
 
-        # Opsi 3: Mengganti profil pembagian anggaran (50/30/20, 60/20/20, atau 40/20/40)
+        # Opsi 3: Mengganti profil pembagian anggaran (Seimbang, Hemat, atau Fokus Nabung)
         elif aksi == 3:
             print("\nPilih Rasio Anggaran:")
             nomor = 1
