@@ -39,7 +39,7 @@ def muat_csv():
     return data
 
 
-# Fungsi untuk membuat 16 data contoh otomatis (termasuk >10 jajan kecil untuk demo Bocors Halus)
+# Fungsi untuk membuat 16 data contoh otomatis (termasuk >10 jajan kecil untuk demo kebocoran mikro)
 def isi_data_demo():
     tgl = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     demo = [

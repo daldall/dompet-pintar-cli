@@ -27,7 +27,7 @@ def hitung_rekap(daftar_transaksi):
     return masuk, pokok, ingin, tabung
 
 
-# Fungsi Menu 2: menampilkan laporan status keuangan, rasio anggaran, Top 3 pengeluaran, & deteksi bocors halus
+# Fungsi Menu 2: menampilkan laporan status keuangan, rasio anggaran, Top 3 pengeluaran, & deteksi kebocoran mikro
 def tampilkan_laporan(daftar_transaksi, indeks_profil=0):
     # Mengambil data rasio dari tuple PROFIL_ANGGARAN sesuai indeks yang aktif
     profil = PROFIL_ANGGARAN[indeks_profil]
@@ -77,9 +77,9 @@ def tampilkan_laporan(daftar_transaksi, indeks_profil=0):
         ket = " -> MELEBIHI BATAS!" if pakai > batas else ""
         print(f"{nama:<16} | {format_rupiah(pakai):<13} / {format_rupiah(batas):<13} {bar}{ket}")
 
-    # Bagian analisis pengeluaran terbesar & deteksi jajan kecil (Bocors Halus)
+    # Bagian analisis pengeluaran terbesar & deteksi jajan kecil (Kebocoran mikro) untuk kategori Keinginan
     print("\n" + "=" * 62)
-    print("ANALISIS PENGELUARAN & DETEKSI BOCORS HALUS".center(62))
+    print("ANALISIS PENGELUARAN & DETEKSI KEBOCORAN MIKRO".center(62))
     print("=" * 62)
 
     daftar_keluar = []
@@ -115,6 +115,6 @@ def tampilkan_laporan(daftar_transaksi, indeks_profil=0):
 
     # Memberi peringatan jika frekuensi jajan kecil lebih dari 10 kali
     if jajan_kecil > 10:
-        print("[PERINGATAN] Bocors Halus Terdeteksi! Terlalu sering jajan kecil.")
+        print("[PERINGATAN] Kebocoran Mikro Terdeteksi! Terlalu sering jajan kecil.")
     else:
         print("[AMAN] Frekuensi jajan kecil masih terkendali.")

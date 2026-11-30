@@ -310,4 +310,4 @@ def jalankan_program():
 # Titik awal eksekusi program saat file main.py dijalankan langsung
 if __name__ == "__main__":
     jalankan_program()
-    oke
+    
