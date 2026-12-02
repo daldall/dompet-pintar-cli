@@ -306,8 +306,6 @@ def jalankan_program():
                 bersihkan_layar()
                 break
 
-#tess
-
 # Titik awal eksekusi program saat file main.py dijalankan langsung
 if __name__ == "__main__":
     jalankan_program()
