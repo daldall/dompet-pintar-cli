@@ -1,9 +1,11 @@
 import csv
 import os
 import datetime
-from data_konstanta import NAMA_FILE, format_rupiah, tampilkan_header
+from data_konstanta import (
+    LEBAR_LAYAR, NAMA_FILE, format_rupiah, potong_teks, tampilkan_header
+)
 
-# Mengecek apakah library pandas terinstal; jika tidak ada, gunakan tampilan tabel teks biasa
+# Mengecek apakah library pandas terinstal; jika tidak ada, gunakan tampilan tabel list biasa
 try:
     import pandas as pd
     PANDAS_ADA = True
@@ -34,8 +36,12 @@ def muat_csv():
         next(reader, None)
         for row in reader:
             if len(row) == 5:
-                # Mengubah kolom nominal (indeks ke-4) kembali menjadi tipe data float
-                data.append([row[0], row[1], row[2], row[3], float(row[4])])
+                try:
+                    # Mengubah kolom nominal (indeks ke-4) kembali menjadi tipe data float
+                    data.append([row[0], row[1], row[2], row[3], float(row[4])])
+                except ValueError:
+                    # Melewati baris jika format angka nominal pada file CSV rusak
+                    continue
     return data
 
 
@@ -64,46 +70,103 @@ def isi_data_demo():
     return demo
 
 
-# Fungsi untuk menampilkan riwayat transaksi dalam bentuk tabel pandas (atau teks jika pandas tidak ada)
+# Fungsi pembantu untuk mencetak satu baris tabel berbingkai dengan lebar 80 karakter
+def cetak_baris_tabel(no, tgl, jenis, kat, ket, nom):
+    print(f"│ {str(no):>3} │ {tgl:<10} │ {jenis:<6} │ {kat:<15} │ {ket:<14} │ {nom:>13} │")
+
+
+# Fungsi untuk menampilkan riwayat transaksi dalam tabel rapi memakai pandas DataFrame
 def tampilkan_tabel(daftar_transaksi):
-    tampilkan_header(f"DAFTAR RIWAYAT TRANSAKSI ({len(daftar_transaksi)} DATA)")
+    tampilkan_header("DAFTAR RIWAYAT TRANSAKSI", f"Total Data Tersimpan: {len(daftar_transaksi)} Transaksi")
     if len(daftar_transaksi) == 0:
-        print("Data transaksi masih kosong. Gunakan opsi [4] untuk muat data contoh.")
+        print("┌" + ("─" * (LEBAR_LAYAR - 2)) + "┐")
+        print("│ " + "Data transaksi masih kosong. Pilih opsi [4] untuk muat data contoh.".ljust(LEBAR_LAYAR - 4) + " │")
+        print("└" + ("─" * (LEBAR_LAYAR - 2)) + "┘")
         return
 
+    # Menyiapkan baris data untuk tabel dan menghitung total masuk/keluar
+    baris = []
+    total_masuk = 0.0
+    total_keluar = 0.0
+    indeks = 0
+
+    for t in daftar_transaksi:
+        if t[1] == "Pemasukan":
+            jenis_singkat = "Masuk"
+            total_masuk += float(t[4])
+        else:
+            jenis_singkat = "Keluar"
+            total_keluar += float(t[4])
+
+        baris.append([
+            indeks,
+            potong_teks(t[0][:10], 10),
+            jenis_singkat,
+            potong_teks(t[2], 15),
+            potong_teks(t[3], 14),
+            format_rupiah(t[4])
+        ])
+        indeks += 1
+
+    # Garis bingkai tabel dengan lebar kolom pas 80 karakter (3 + 10 + 6 + 15 + 14 + 13 + 19 = 80)
+    garis_atas = "┌─────┬────────────┬────────┬─────────────────┬────────────────┬───────────────┐"
+    garis_tengah = "├─────┼────────────┼────────┼─────────────────┼────────────────┼───────────────┤"
+    garis_bawah = "└─────┴────────────┴────────┴─────────────────┴────────────────┴───────────────┘"
+
+    print(garis_atas)
+    cetak_baris_tabel("No", "Tanggal", "Jenis", "Kategori", "Keterangan", "Nominal")
+    print(garis_tengah)
+
     if PANDAS_ADA:
-        baris = []
-        for t in daftar_transaksi:
-            baris.append([t[0], t[1], t[2], t[3], format_rupiah(t[4])])
-        # Membuat DataFrame pandas agar kolom dan nomor indeks tampil rapi di terminal
-        df = pd.DataFrame(baris, columns=["Tanggal", "Jenis", "Kategori", "Keterangan", "Nominal"])
-        print(df.to_string())
+        # Menyimpan data ke DataFrame pandas lalu menampilkan tiap barisnya dalam bingkai tabel
+        df = pd.DataFrame(baris, columns=["No", "Tanggal", "Jenis", "Kategori", "Keterangan", "Nominal"])
+        for i in range(len(df)):
+            row = df.iloc[i]
+            cetak_baris_tabel(row["No"], row["Tanggal"], row["Jenis"], row["Kategori"], row["Keterangan"], row["Nominal"])
     else:
-        # Cadangan tampilan tabel manual jika library pandas belum terinstal
-        print(f"{'No':<4} | {'Tanggal':<16} | {'Jenis':<11} | {'Kategori':<15} | {'Keterangan':<20} | {'Nominal'}")
-        print("-" * 86)
-        indeks = 0
-        for t in daftar_transaksi:
-            print(f"{indeks:<4} | {t[0]:<16} | {t[1]:<11} | {t[2]:<15} | {t[3]:<20} | {format_rupiah(t[4])}")
-            indeks += 1
+        # Cadangan perulangan list biasa jika library pandas belum terinstal
+        for row in baris:
+            cetak_baris_tabel(row[0], row[1], row[2], row[3], row[4], row[5])
+
+    print(garis_bawah)
+    ringkas = f"  Pemasukan: {format_rupiah(total_masuk)}  |  Pengeluaran: {format_rupiah(total_keluar)}"
+    print(ringkas)
 
 
 # Fungsi untuk mencari transaksi berdasarkan kata kunci pada keterangan atau kategori
 def cari_transaksi(daftar_transaksi, kata_kunci):
     kunci = kata_kunci.lower().strip()
-    ketemu = False
-    print(f"\nHasil pencarian '{kata_kunci}':")
+    hasil = []
 
     indeks = 0
     for t in daftar_transaksi:
         # Pencarian dibuat huruf kecil semua (.lower()) agar tidak sensitif huruf besar/kecil
         if kunci in t[3].lower() or kunci in t[2].lower():
-            print(f"  [{indeks}] {t[3]} ({t[2]}) - {format_rupiah(t[4])}")
-            ketemu = True
+            if t[1] == "Pemasukan":
+                jenis_singkat = "Masuk"
+            else:
+                jenis_singkat = "Keluar"
+            hasil.append([
+                indeks,
+                potong_teks(t[0][:10], 10),
+                jenis_singkat,
+                potong_teks(t[2], 15),
+                potong_teks(t[3], 14),
+                format_rupiah(t[4])
+            ])
         indeks += 1
 
-    if not ketemu:
-        print("  Tidak ada transaksi yang cocok.")
+    print(f"\n  Hasil pencarian untuk '{kata_kunci}' ({len(hasil)} ditemukan):")
+    if len(hasil) == 0:
+        print("  > Tidak ada transaksi yang cocok dengan kata kunci tersebut.")
+        return
+
+    print("┌─────┬────────────┬────────┬─────────────────┬────────────────┬───────────────┐")
+    cetak_baris_tabel("No", "Tanggal", "Jenis", "Kategori", "Keterangan", "Nominal")
+    print("├─────┼────────────┼────────┼─────────────────┼────────────────┼───────────────┤")
+    for row in hasil:
+        cetak_baris_tabel(row[0], row[1], row[2], row[3], row[4], row[5])
+    print("└─────┴────────────┴────────┴─────────────────┴────────────────┴───────────────┘")
 
 
 # Fungsi untuk menghapus satu data transaksi berdasarkan nomor indeks menggunakan metode pop()
@@ -112,6 +175,6 @@ def hapus_transaksi(daftar_transaksi, indeks):
         hapus = daftar_transaksi.pop(indeks)
         # Menyimpan ulang perubahan list ke file CSV agar data yang terhapus tidak muncul lagi
         simpan_csv(daftar_transaksi)
-        print(f"[SUKSES] '{hapus[3]}' berhasil dihapus.")
+        print(f"  > Transaksi '{hapus[3]}' ({format_rupiah(hapus[4])}) berhasil dihapus.")
     except IndexError:
-        print("[ERROR] Nomor indeks tidak ditemukan.")
+        print("  ! Nomor indeks tidak ditemukan.")

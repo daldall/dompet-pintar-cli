@@ -1,6 +1,9 @@
 import math
 import datetime
-from data_konstanta import buat_progress_bar, format_rupiah
+from data_konstanta import (
+    NAMA_BULAN, buat_progress_bar, format_rupiah,
+    buka_kotak, isi_kotak, garis_kotak, tutup_kotak
+)
 
 
 # Fungsi simulasi menabung untuk barang impian (memakai default argument & perulangan while)
@@ -14,7 +17,7 @@ def simulasi_wishlist(nama_barang, harga_target, nabung_bulanan, saldo_awal=0, b
 
     # Mencegah perulangan tanpa henti (infinite loop) jika setoran bulanan Rp 0
     if saldo < target[1] and nabung_bulanan <= 0 and (saldo <= 0 or bunga_bln <= 0):
-        print("\n[PERINGATAN] Target tidak akan tercapai jika setoran bulanan Rp 0.")
+        print("\n  ! Target tidak akan tercapai jika setoran bulanan Rp 0.")
         return
 
     # Perulangan while untuk menghitung akumulasi tabungan + bunga tiap bulan sampai target tercapai
@@ -23,24 +26,27 @@ def simulasi_wishlist(nama_barang, harga_target, nabung_bulanan, saldo_awal=0, b
         saldo = saldo + nabung_bulanan + (saldo * bunga_bln)
         # Batas maksimal simulasi 600 bulan (50 tahun) agar program tidak macet
         if bulan >= 600:
-            print("\n[PERINGATAN] Waktu menabung lebih dari 50 tahun. Perbesar tabungan bulanan!")
+            print("\n  ! Waktu menabung lebih dari 50 tahun. Perbesar setoran bulanan!")
             return
 
-    # Menghitung perkiraan bulan dan tahun tercapainya target memakai modul datetime
+    # Menghitung perkiraan bulan dan tahun tercapainya target memakai modul datetime & tuple NAMA_BULAN
     sekarang = datetime.datetime.now()
     total_bln = sekarang.month + bulan
     tahun_jadi = sekarang.year + (total_bln - 1) // 12
     bulan_jadi = ((total_bln - 1) % 12) + 1
-    waktu_str = datetime.date(tahun_jadi, bulan_jadi, 1).strftime("%B %Y")
+    waktu_str = f"{NAMA_BULAN[bulan_jadi - 1]} {tahun_jadi}"
 
-    print("\n" + "-" * 62)
-    print("HASIL SIMULASI TARGET TABUNGAN")
-    print("-" * 62)
-    print(f"Target Barang   : {target[0]} ({format_rupiah(target[1])})")
-    print(f"Nabung / Bulan  : {format_rupiah(nabung_bulanan)} (Bunga {bunga_tahunan}%/tahun)")
-    print(f"Estimasi Waktu  : {bulan} bulan (Tercapai pada {waktu_str})")
-    print(f"Progres Akhir   : {buat_progress_bar(100)}")
-    print("-" * 62)
+    print()
+    buka_kotak("HASIL SIMULASI TARGET TABUNGAN")
+    isi_kotak(f"Barang Impian   : {target[0]}")
+    isi_kotak(f"Harga Target    : {format_rupiah(target[1])}")
+    isi_kotak(f"Saldo Awal      : {format_rupiah(saldo_awal)}")
+    isi_kotak(f"Setoran / Bulan : {format_rupiah(nabung_bulanan)} (Bunga {bunga_tahunan}% / tahun)")
+    garis_kotak()
+    isi_kotak(f"Estimasi Waktu  : {bulan} bulan (Tercapai pada {waktu_str})")
+    isi_kotak(f"Perkiraan Saldo : {format_rupiah(saldo)}")
+    isi_kotak(f"Progres Target  : {buat_progress_bar(100)}")
+    tutup_kotak()
 
 
 # Fungsi menghitung cicilan per bulan (memakai math.pow) dan mengecek batas aman 30% pemasukan
@@ -59,33 +65,40 @@ def hitung_cicilan(pokok, tenor, pemasukan_bulanan, bunga_tahunan=5):
             cicilan = pokok / tenor
 
         total_bayar = cicilan * tenor
+        total_bunga = total_bayar - pokok
 
-        print("\n" + "-" * 62)
-        print("HASIL PERHITUNGAN CICILAN & CEK BATAS AMAN")
-        print("-" * 62)
-        print(f"Cicilan / Bulan : {format_rupiah(cicilan)} (Selama {tenor} bulan)")
-        print(f"Total Bayar     : {format_rupiah(total_bayar)}")
+        print()
+        buka_kotak("HASIL PERHITUNGAN CICILAN")
+        isi_kotak(f"Pokok Pinjaman  : {format_rupiah(pokok)}")
+        isi_kotak(f"Tenor / Bunga   : {tenor} bulan ({tenor/12:.1f} tahun) | Bunga {bunga_tahunan}% / tahun")
+        garis_kotak()
+        isi_kotak(f"Cicilan / Bulan : {format_rupiah(cicilan)}")
+        isi_kotak(f"Total Bayar     : {format_rupiah(total_bayar)} (Bunga: {format_rupiah(total_bunga)})")
+        garis_kotak()
 
         # Mengecek rasio cicilan terhadap total pemasukan bulanan
         if pemasukan_bulanan <= 0:
-            print("[INFO] Input data pemasukan dulu agar batas aman 30% bisa dicek.")
+            isi_kotak("Cek Batas 30%   : Input pemasukan dulu agar batas aman bisa dihitung.")
         else:
             rasio = (cicilan / pemasukan_bulanan) * 100
             batas_aman = pemasukan_bulanan * 0.30
-            print(f"Batas Aman 30%  : {format_rupiah(batas_aman)} (dari pemasukan {format_rupiah(pemasukan_bulanan)})")
-            print(f"Persentase Utang: {rasio:.1f}% dari pemasukan")
+            bar_utang = buat_progress_bar(rasio)
+
+            isi_kotak(f"Pemasukan Aktif : {format_rupiah(pemasukan_bulanan)}")
+            isi_kotak(f"Batas Aman 30%  : {format_rupiah(batas_aman)} / bulan")
+            isi_kotak(f"Rasio Cicilan   : {bar_utang} ({rasio:.1f}% dari pemasukan)")
 
             # Batas sehat cicilan utang maksimal adalah 30% dari pemasukan
             if rasio > 30:
-                print("[BAHAYA] Cicilan melebihi 30% pemasukan! Tidak disarankan.")
+                isi_kotak("Status Cicilan  : BERISIKO - Cicilan melebihi batas aman 30%!")
             else:
-                print("[AMAN] Cicilan masih dalam batas sehat.")
-        print("-" * 62)
+                isi_kotak("Status Cicilan  : AMAN - Cicilan masih dalam batas sehat.")
+        tutup_kotak()
 
     except ZeroDivisionError as err:
-        print(f"[ERROR] {err}")
+        print(f"\n  ! Error: {err}")
     except OverflowError:
-        print("[ERROR] Angka tenor atau bunga terlalu besar! Gunakan tenor maksimal 360 bulan.")
+        print("\n  ! Error: Angka tenor atau bunga terlalu besar! Gunakan tenor maksimal 360 bulan.")
 
 
 # Fungsi simulasi ketahanan keuangan saat pemasukan berkurang & menghitung ketahanan dana darurat
@@ -103,22 +116,25 @@ def simulasi_dana_darurat(daftar_transaksi, persen_turun=25, dana_darurat=0):
     # Menghitung sisa pemasukan setelah dikurangi persentase penurunan
     masuk_baru = masuk * (1 - (persen_turun / 100.0))
 
-    print("\n" + "-" * 62)
-    print(f"HASIL SIMULASI KONDISI DARURAT (PEMASUKAN TURUN {persen_turun:.0f}%)")
-    print("-" * 62)
-    print(f"Pemasukan Baru  : {format_rupiah(masuk_baru)}")
-    print(f"Kebutuhan Pokok : {format_rupiah(pokok)}")
+    print()
+    buka_kotak(f"HASIL SIMULASI DARURAT (PEMASUKAN TURUN {persen_turun:.0f}%)")
+    isi_kotak(f"Pemasukan Awal  : {format_rupiah(masuk)}")
+    isi_kotak(f"Pemasukan Baru  : {format_rupiah(masuk_baru)}")
+    isi_kotak(f"Kebutuhan Pokok : {format_rupiah(pokok)}")
+    garis_kotak()
 
     # Membandingkan pemasukan baru dengan biaya kebutuhan pokok wajib
     if masuk_baru >= pokok:
-        print(f"Kondisi Bulanan : AMAN (Masih sisa {format_rupiah(masuk_baru - pokok)})")
+        isi_kotak(f"Kondisi Bulanan : AMAN (Masih sisa {format_rupiah(masuk_baru - pokok)})")
     else:
-        print(f"Kondisi Bulanan : KRITIS (Kurang {format_rupiah(pokok - masuk_baru)})")
+        isi_kotak(f"Kondisi Bulanan : KRITIS (Kurang {format_rupiah(pokok - masuk_baru)})")
 
     # Menghitung berapa bulan dana darurat bisa menutupi kebutuhan pokok jika tidak ada pemasukan
     if pokok > 0:
         tahan_bulan = dana_darurat / pokok
-        print(f"Dana Darurat    : Bertahan {tahan_bulan:.1f} bulan jika tidak ada pemasukan.")
+        persen_ideal = (tahan_bulan / 6.0) * 100
+        isi_kotak(f"Dana Darurat    : {format_rupiah(dana_darurat)} (Bertahan {tahan_bulan:.1f} bulan)")
+        isi_kotak(f"Ideal (6 Bulan) : {buat_progress_bar(persen_ideal)}")
     else:
-        print("Dana Darurat    : Belum ada catatan pengeluaran Kebutuhan Pokok.")
-    print("-" * 62)
+        isi_kotak("Dana Darurat    : Belum ada catatan pengeluaran Kebutuhan Pokok.")
+    tutup_kotak()
